@@ -9,6 +9,7 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+from pathlib import Path
 
 
 # ============================================================
@@ -193,7 +194,15 @@ hr {
 @st.cache_data
 def load_data():
 
-    data = pd.read_excel("data/Online Retail.xlsx")
+    data_path = Path(__file__).resolve().parent / "data" / "Online Retail.xlsx"
+
+    if not data_path.exists():
+        raise FileNotFoundError(
+            f"Dataset file was not found at: {data_path}. "
+            "Make sure the Excel file is inside the data folder."
+        )
+
+    data = pd.read_excel(data_path)
 
     data.columns = data.columns.str.strip()
 
@@ -228,7 +237,7 @@ try:
 
 except Exception as error:
     st.error(f"Could not load dataset: {error}")
-    st.info("Check that data/Online Retail.xlsx exists.")
+    st.info("Make sure Online Retail.xlsx is inside the data folder next to app.py.")
     st.stop()
 
 
